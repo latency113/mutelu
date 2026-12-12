@@ -92,7 +92,7 @@ ${result.reading}
       const dataUrl = await toPng(shareCardRef.current, {
         quality: 0.95,
         pixelRatio: 2,
-        backgroundColor: '#0b0b0c',
+        backgroundColor: '#120a1f',
       });
 
       const link = document.createElement('a');
@@ -322,7 +322,7 @@ ${result.reading}
         <button
           type="button"
           onClick={onReset}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-6 py-2.5 text-xs font-medium text-background transition-colors hover:bg-white sm:w-auto"
+          className="btn-primary flex w-full items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-xs font-medium sm:w-auto"
         >
           <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
           <span>ดูดวงใหม่</span>

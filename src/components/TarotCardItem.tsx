@@ -86,9 +86,9 @@ export default function TarotCardItem({
               </span>
 
               <div className="relative flex items-center justify-center">
-                <div className="h-14 w-14 rotate-45 border border-line-strong" />
+                <div className="h-14 w-14 rotate-45 border border-accent/40" />
                 <Asterisk
-                  className="absolute h-5 w-5 text-muted"
+                  className="absolute h-5 w-5 text-accent"
                   strokeWidth={1}
                 />
               </div>
@@ -100,7 +100,7 @@ export default function TarotCardItem({
           </div>
 
           {/* ================= CARD FRONT ================= */}
-          <div className="absolute inset-0 flex h-full w-full flex-col items-center justify-between rounded-lg border border-line bg-[#0f0f11] p-2 backface-hidden rotate-y-180">
+          <div className="absolute inset-0 flex h-full w-full flex-col items-center justify-between rounded-lg border border-line bg-[#160c26] p-2 backface-hidden rotate-y-180">
             <div className="flex h-full w-full flex-col justify-between rounded-md border border-line p-2">
               {/* Card Top: Roman Numeral & Element */}
               <div className="z-10 flex items-center justify-between gap-2 border-b border-line pb-1.5">

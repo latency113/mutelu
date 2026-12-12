@@ -354,7 +354,7 @@ export default function TarotDeckSpread({
               whileTap={{ scale: 0.99 }}
               onClick={handleSubmit}
               disabled={isLoading}
-              className="flex items-center gap-2 rounded-lg bg-ink px-6 py-2.5 text-sm font-medium text-background transition-colors hover:bg-white disabled:opacity-50"
+              className="btn-primary flex items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-medium disabled:opacity-50"
             >
               <span>{isLoading ? 'กำลังอ่านไพ่...' : 'รับคำทำนาย'}</span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
@@ -617,7 +617,7 @@ export default function TarotDeckSpread({
                     handleSelectCard(previewCard);
                     setPreviewCard(null);
                   }}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-medium text-background transition-colors hover:bg-white"
+                  className="btn-primary flex w-full items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-medium"
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>เลือกไพ่ใบนี้ ({drawnCardIds.length + 1}/3)</span>

@@ -46,7 +46,7 @@ export default function StepIndicator({ current }: StepIndicatorProps) {
                 <span
                   aria-hidden="true"
                   className={`h-px flex-1 ${
-                    isDone ? 'bg-line-strong' : 'bg-line'
+                    isDone ? 'bg-accent/50' : 'bg-line'
                   }`}
                 />
               )}

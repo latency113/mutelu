@@ -62,7 +62,7 @@ export default function Header({ onReset, hasResult }: HeaderProps) {
             aria-label="MUTELU TAROT — กลับไปเริ่มต้นใหม่"
             className="flex items-center gap-3 rounded-md"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-muted">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-accent">
               <Asterisk className="h-4 w-4" strokeWidth={1.5} />
             </span>
             <span className="text-left">
@@ -109,7 +109,7 @@ export default function Header({ onReset, hasResult }: HeaderProps) {
               <button
                 type="button"
                 onClick={onReset}
-                className="flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-xs font-medium text-background transition-colors hover:bg-white"
+                className="btn-primary flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium"
               >
                 <Moon className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>ดูดวงใหม่</span>
@@ -186,7 +186,7 @@ export default function Header({ onReset, hasResult }: HeaderProps) {
               <button
                 type="button"
                 onClick={closeInfoModal}
-                className="rounded-lg bg-ink px-5 py-2 text-xs font-medium text-background transition-colors hover:bg-white"
+                className="btn-primary rounded-lg px-5 py-2 text-xs font-medium"
               >
                 เข้าใจแล้ว
               </button>

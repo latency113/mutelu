@@ -346,7 +346,7 @@ export default function ConsultationForm({
           {/* Submit / Proceed Button */}
           <button
             type="submit"
-            className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-6 text-sm font-medium text-background transition-colors hover:bg-white"
+            className="btn-primary group flex h-12 w-full items-center justify-center gap-2 rounded-xl px-6 text-sm font-medium"
           >
             <span>เลือกไพ่ 3 ใบ</span>
             <ArrowRight

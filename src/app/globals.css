@@ -1,31 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0b0c;
-  --foreground: #f2f2f0;
+  --background: #120a1f;
+  --foreground: #fbf3ff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-surface: #111113;
-  --color-surface-2: #17171a;
-  --color-line: #26262b;
-  --color-line-strong: #3a3a41;
-  --color-ink: #f2f2f0;
-  --color-muted: #a3a3a8;
-  --color-faint: #73737a;
-  --color-accent: #b7c9a8;
-  --color-accent-soft: #1a201a;
-  --color-danger: #e0a1a1;
-  --color-success: #a9c9b3;
+  --color-surface: #1a0f2b;
+  --color-surface-2: #241536;
+  --color-line: #3b2356;
+  --color-line-strong: #5c3a85;
+  --color-ink: #fbf3ff;
+  --color-muted: #cbb4e2;
+  --color-faint: #a58ec3;
+  --color-accent: #ff8ec7;
+  --color-accent-2: #b98cff;
+  --color-accent-soft: #2c1740;
+  --color-danger: #ff9ab0;
+  --color-success: #7ee2b8;
   --font-sans: var(--font-prompt), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: var(--font-cinzel), Georgia, serif;
 }
 
 body {
-  background-color: #0b0b0c;
-  color: #f2f2f0;
+  background-color: #120a1f;
+  color: #fbf3ff;
   min-height: 100vh;
   overflow-x: hidden;
   color-scheme: dark;
@@ -33,13 +34,33 @@ body {
 }
 
 ::selection {
-  background: #b7c9a8;
-  color: #0b0b0c;
+  background: #ec4899;
+  color: #ffffff;
+}
+
+/* Warm primary action: violet to pink */
+.btn-primary {
+  background-image: linear-gradient(100deg, #a855f7 0%, #ec4899 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 30px -12px rgba(236, 72, 153, 0.65);
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 34px -12px rgba(236, 72, 153, 0.8);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
 }
 
 /* Accessible, consistent keyboard focus */
 :where(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid #b7c9a8;
+  outline: 2px solid #ff8ec7;
   outline-offset: 2px;
 }
 
@@ -141,9 +162,9 @@ body {
   display: none;
 }
 
-/* Keep tarot artwork from breaking the muted palette */
+/* Keep artwork vivid and consistent with the warm palette */
 .tarot-art {
-  filter: saturate(0.82) contrast(1.02);
+  filter: saturate(1.06) contrast(1.02);
 }
 
 /* Minimal scrollbar */
@@ -157,10 +178,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2e2e33;
+  background: #4a2d6b;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #6b4394;
 }
