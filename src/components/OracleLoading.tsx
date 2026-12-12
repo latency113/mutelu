@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Moon } from 'lucide-react';
 
 const LOADING_MESSAGES = [
   'กำลังเชื่อมต่อกระแสจิตกับไพ่ทั้งสามใบ',
@@ -27,14 +28,17 @@ export default function OracleLoading() {
       aria-busy="true"
       className="w-full max-w-md mx-auto py-24 px-4 text-center space-y-6 animate-in fade-in duration-300"
     >
-      <div className="mx-auto flex w-full max-w-[120px] items-center justify-center gap-1.5" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse"
-            style={{ animationDelay: `${i * 160}ms` }}
-          />
-        ))}
+      {/* Orbiting moon sigil */}
+      <div className="relative mx-auto h-20 w-20" aria-hidden="true">
+        <div className="absolute inset-0 rounded-full border border-line" />
+        <div className="absolute inset-1 rounded-full border border-line/60" />
+        <div className="animate-orbit absolute inset-0">
+          <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(255,142,199,0.6)]" />
+        </div>
+        <Moon
+          className="absolute inset-0 m-auto h-7 w-7 text-accent"
+          strokeWidth={1}
+        />
       </div>
 
       <div className="space-y-2">

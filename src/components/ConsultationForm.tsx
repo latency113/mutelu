@@ -10,6 +10,7 @@ import {
   Coins,
   AlertCircle,
   ArrowRight,
+  Moon,
 } from 'lucide-react';
 import { getZodiacFromDate, SUGGESTED_QUESTIONS, ZodiacInfo } from '@/lib/astrology';
 import { soundManager } from '@/lib/sound';
@@ -168,11 +169,12 @@ export default function ConsultationForm({
     <div className="w-full max-w-2xl mx-auto">
       {/* Intro */}
       <div className="mb-8 space-y-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
-          Three-card spread
-        </p>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-[11px] font-medium text-accent">
+          <Moon className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+          แม่หมอ AI · เปิดไพ่ยิปซี 3 ใบ
+        </span>
         <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink text-balance">
-          ตั้งจิต และถามคำถาม
+          ตั้งจิต <span className="text-gradient-warm">และถามคำถาม</span>
         </h2>
         <p className="max-w-lg text-sm leading-relaxed text-muted">
           ระบุวันเกิดและตั้งจิตแน่วแน่ต่อคำถามที่ติดค้างในใจ

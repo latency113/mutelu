@@ -98,6 +98,60 @@ body {
   transform: rotateY(180deg);
 }
 
+/* Tarot ornament motion: stars, orbit, glow */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: var(--star-opacity, 0.4);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle var(--star-duration, 4s) ease-in-out infinite;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit {
+  animation: orbit 9s linear infinite;
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-soft {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+/* Warm gradient text for the headline accent */
+.text-gradient-warm {
+  background-image: linear-gradient(100deg, #ff8ec7 0%, #c9a2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Serif micro-label used across the reading surfaces */
+.label-serif {
+  font-family: var(--font-serif);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
 /* Subtle shimmer used by the loading indicator */
 @keyframes shimmer {
   0% {

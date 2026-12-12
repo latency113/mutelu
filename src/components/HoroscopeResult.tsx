@@ -12,6 +12,7 @@ import {
   Check,
   RotateCcw,
   Compass,
+  Sparkles,
   Palette,
   Hash,
   ShieldCheck,
@@ -115,7 +116,7 @@ ${result.reading}
       >
         {/* Header */}
         <div className="border-b border-line pb-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+          <p className="label-serif text-[10px] text-faint">
             Mutelu Tarot · Three-card reading
           </p>
           <h2 className="mt-2 text-2xl font-medium tracking-tight text-ink sm:text-3xl">
@@ -192,10 +193,8 @@ ${result.reading}
         {/* Reading Content */}
         <div className="rounded-xl border border-line bg-surface-2 p-6 sm:p-8">
           <div className="mb-4 flex items-center gap-2 border-b border-line pb-3">
-            <span className="h-1 w-1 rounded-full bg-accent" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
-              Reading
-            </span>
+            <Sparkles className="h-3 w-3 text-accent" strokeWidth={1.5} />
+            <span className="label-serif text-[10px] text-faint">Reading</span>
           </div>
 
           <div className="space-y-3 text-sm leading-relaxed">
@@ -283,8 +282,10 @@ ${result.reading}
           </div>
         </div>
 
-        <div className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
-          Mutelu Tarot
+        <div className="mt-8 flex items-center justify-center gap-3 text-faint">
+          <span className="h-px w-10 bg-line" aria-hidden="true" />
+          <span className="label-serif text-[10px]">Mutelu Tarot</span>
+          <span className="h-px w-10 bg-line" aria-hidden="true" />
         </div>
       </div>
 

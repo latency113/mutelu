@@ -277,9 +277,7 @@ export default function TarotDeckSpread({
       {/* 3 Selected Card Slots Section */}
       <div className="space-y-4">
         <div className="space-y-1.5 text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
-            Draw
-          </p>
+          <p className="label-serif text-[10px] text-faint">Draw</p>
           <h3 aria-live="polite" className="text-lg font-medium text-ink sm:text-xl">
             {isComplete
               ? 'เปิดไพ่เพื่ออ่านความหมาย'

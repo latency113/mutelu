@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { DrawnCard } from '@/types/tarot';
 import { POSITION_INFO } from '@/data/tarotCards';
-import { Asterisk, RotateCw } from 'lucide-react';
+import { Moon, RotateCw } from 'lucide-react';
 import PositionIcon from './PositionIcon';
 
 interface TarotCardItemProps {
@@ -80,15 +80,20 @@ export default function TarotCardItem({
         >
           {/* ================= CARD BACK ================= */}
           <div className="absolute inset-0 flex h-full w-full flex-col items-center justify-between rounded-lg border border-line bg-surface-2 p-2 backface-hidden">
-            <div className="flex h-full w-full flex-col items-center justify-between rounded-md border border-line bg-surface p-3">
-              <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-faint">
-                Mutelu
-              </span>
+            <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-md border border-line bg-surface p-3">
+              {/* Ornament corners */}
+              <span className="absolute left-2 top-2 h-1 w-1 rotate-45 bg-accent/50" />
+              <span className="absolute right-2 top-2 h-1 w-1 rotate-45 bg-accent/50" />
+              <span className="absolute bottom-2 left-2 h-1 w-1 rotate-45 bg-accent/50" />
+              <span className="absolute bottom-2 right-2 h-1 w-1 rotate-45 bg-accent/50" />
+
+              <span className="label-serif text-[8px] text-faint">Mutelu</span>
 
               <div className="relative flex items-center justify-center">
+                <div className="absolute h-20 w-20 rounded-full border border-accent/15" />
                 <div className="h-14 w-14 rotate-45 border border-accent/40" />
-                <Asterisk
-                  className="absolute h-5 w-5 text-accent"
+                <Moon
+                  className="animate-float-soft absolute h-6 w-6 text-accent"
                   strokeWidth={1}
                 />
               </div>
