@@ -3,13 +3,13 @@
 import { useState, useId, useMemo, useEffect } from 'react';
 import {
   Calendar,
-  Sparkles,
   Compass,
   HelpCircle,
   Heart,
   Briefcase,
   Coins,
   AlertCircle,
+  ArrowRight,
 } from 'lucide-react';
 import { getZodiacFromDate, SUGGESTED_QUESTIONS, ZodiacInfo } from '@/lib/astrology';
 import { soundManager } from '@/lib/sound';
@@ -153,50 +153,45 @@ export default function ConsultationForm({
   const renderQuestionIcon = (iconType: string) => {
     switch (iconType) {
       case 'heart':
-        return <Heart className="w-3.5 h-3.5 text-pink-400 shrink-0" />;
+        return <Heart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />;
       case 'briefcase':
-        return <Briefcase className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
+        return <Briefcase className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />;
       case 'coins':
-        return <Coins className="w-3.5 h-3.5 text-yellow-400 shrink-0" />;
+        return <Coins className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />;
       case 'sparkles':
       default:
-        return <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />;
+        return <Compass className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />;
     }
   };
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      {/* Intro Banner */}
-      <div className="text-center mb-8 space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/70 border border-purple-500/30 text-xs text-amber-300 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
-          <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
-          <span>พิธีกรรมพยากรณ์ชะตาชีวิต 3 มิติ</span>
-        </div>
-        <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gold-gradient">
-          ตั้งจิตอธิษฐาน & สื่อสารกับดวงดาว
+      {/* Intro */}
+      <div className="mb-8 space-y-3">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+          Three-card spread
+        </p>
+        <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink text-balance">
+          ตั้งจิต และถามคำถาม
         </h2>
-        <p className="text-sm sm:text-base text-purple-200/80 max-w-lg mx-auto">
-          ระบุวันเกิดและตั้งจิตแน่วแน่ต่อคำถามที่ติดค้างในใจ เพื่อให้พลังแห่งไพ่สะท้อนความจริงอย่างแม่นยำ
+        <p className="max-w-lg text-sm leading-relaxed text-muted">
+          ระบุวันเกิดและตั้งจิตแน่วแน่ต่อคำถามที่ติดค้างในใจ
+          เพื่อให้พลังแห่งไพ่สะท้อนความจริงอย่างแม่นยำ
         </p>
       </div>
 
       {/* Main Form Box */}
-      <div className="glass-panel-gold rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden border border-amber-500/30">
-        {/* Glow corners */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
-          {/* Birth Date Section: Custom Thai Date Selector */}
+      <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-7">
+          {/* Birth Date Section */}
           <div>
-            <div className="flex items-center justify-between text-sm font-semibold text-purple-200 mb-2.5">
+            <div className="mb-2.5 flex items-center justify-between text-xs font-medium text-muted">
               <span className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-amber-400" />
+                <Calendar className="h-4 w-4 text-faint" strokeWidth={1.5} />
                 วัน / เดือน / ปีเกิด
               </span>
               {birthDate && (
-                <span className="inline-flex items-center gap-1 text-xs text-amber-300 font-normal">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span className="text-[11px] font-normal text-faint">
                   คำนวณราศีอัตโนมัติ
                 </span>
               )}
@@ -204,7 +199,6 @@ export default function ConsultationForm({
 
             {/* 3 Select dropdowns for Day, Month, Year */}
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              {/* Day Select */}
               <SelectDropdown
                 value={selectedDay}
                 onValueChange={(val) =>
@@ -215,7 +209,6 @@ export default function ConsultationForm({
                 ariaLabel="เลือกวันที่เกิด"
               />
 
-              {/* Month Select */}
               <SelectDropdown
                 value={selectedMonth}
                 onValueChange={(val) =>
@@ -226,7 +219,6 @@ export default function ConsultationForm({
                 ariaLabel="เลือกเดือนเกิด"
               />
 
-              {/* Year Select (พ.ศ.) */}
               <SelectDropdown
                 value={selectedYear}
                 onValueChange={(val) =>
@@ -238,26 +230,29 @@ export default function ConsultationForm({
               />
             </div>
 
-            {/* Zodiac Preview Card */}
+            {/* Zodiac Preview */}
             {birthDate && (
-              <div className="mt-3 p-3.5 rounded-xl bg-purple-950/80 border border-amber-500/30 flex items-center justify-between gap-3 text-xs animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 p-4 text-xs animate-in fade-in slide-in-from-top-2 duration-300">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-background text-lg text-accent">
                     {currentZodiac.symbol}
                   </div>
                   <div>
-                    <div className="font-semibold text-amber-300 text-sm flex items-center gap-1.5">
-                      {currentZodiac.signTh} ({currentZodiac.signEn})
-                      <span className="text-[10px] font-normal px-2 py-0.5 rounded-full bg-purple-900/60 border border-purple-700/40 text-purple-200">
+                    <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                      {currentZodiac.signTh}
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-faint">
+                        {currentZodiac.signEn}
+                      </span>
+                      <span className="rounded border border-line px-1.5 py-0.5 text-[10px] font-normal text-faint">
                         ธาตุ{currentZodiac.element}
                       </span>
                     </div>
-                    <div className="text-purple-300/70 text-[11px] mt-0.5">
+                    <div className="mt-0.5 text-[11px] text-faint">
                       หินมงคลคู่บารมี: {currentZodiac.auspiciousStone}
                     </div>
                   </div>
                 </div>
-                <div className="text-right text-[11px] text-amber-200/80 hidden sm:block">
+                <div className="hidden text-right text-[11px] text-faint sm:block">
                   {currentZodiac.dates}
                 </div>
               </div>
@@ -266,13 +261,20 @@ export default function ConsultationForm({
 
           {/* Question Section */}
           <div>
-            <label htmlFor={questionInputId} className="flex items-center justify-between text-sm font-semibold text-purple-200 mb-2">
+            <label
+              htmlFor={questionInputId}
+              className="mb-2 flex items-center justify-between text-xs font-medium text-muted"
+            >
               <span className="flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-amber-400" />
-                คำถามเฉพาะตัวที่คุณต้องการคำตอบ
+                <HelpCircle className="h-4 w-4 text-faint" strokeWidth={1.5} />
+                คำถามที่คุณต้องการคำตอบ
               </span>
-              <span className={`text-xs ${question.length >= 180 ? 'text-amber-300' : 'text-purple-400'}`}>
-                {question.length}/200 ตัวอักษร
+              <span
+                className={`font-mono text-[11px] ${
+                  question.length >= 180 ? 'text-danger' : 'text-faint'
+                }`}
+              >
+                {question.length}/200
               </span>
             </label>
             <textarea
@@ -286,38 +288,45 @@ export default function ConsultationForm({
                 setQuestion(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="ตัวอย่าง: ความรักช่วงนี้กับคนที่คุยอยู่จะเป็นอย่างไร? / การงานจะมีโอกาสก้าวหน้าหรือย้ายงานสำเร็จไหม?"
-              className="w-full px-4 py-3.5 rounded-xl bg-purple-950/60 border border-purple-700/50 text-white placeholder-purple-400/60 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all text-sm leading-relaxed resize-none"
+              placeholder="เช่น ความรักช่วงนี้กับคนที่คุยอยู่จะเป็นอย่างไร? การงานจะมีโอกาสก้าวหน้าหรือย้ายงานสำเร็จไหม?"
+              className="w-full resize-none rounded-xl border border-line bg-background px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-faint transition-colors focus:border-line-strong focus:outline-none focus:ring-1 focus:ring-accent/30"
             />
           </div>
 
-          {/* Quick Preset Questions with Lucide icons */}
+          {/* Quick Preset Questions */}
           <div>
-            <p className="text-xs font-medium text-purple-300/80 mb-2.5 flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-amber-400" />
-              หรือเลือกหัวข้อคำถามยอดฮิตสายมู:
+            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-muted">
+              <Compass className="h-3.5 w-3.5 text-faint" strokeWidth={1.5} />
+              หรือเลือกหัวข้อคำถามยอดนิยม
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {SUGGESTED_QUESTIONS.map((item, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSelectSuggestedQuestion(item.question)}
-                  className={`p-2.5 text-left rounded-xl text-xs transition-all border ${
-                    question === item.question
-                      ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
-                      : 'bg-purple-950/40 hover:bg-purple-900/50 border-purple-800/40 text-purple-200/90 hover:border-purple-600/60'
-                  }`}
-                >
-                  <div className="font-semibold text-amber-300 text-[11px] mb-0.5 flex items-center gap-1.5">
-                    {renderQuestionIcon(item.iconType)}
-                    <span>{item.category}</span>
-                  </div>
-                  <div className="line-clamp-2 text-purple-300/80 text-[11px]">
-                    {item.question}
-                  </div>
-                </button>
-              ))}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {SUGGESTED_QUESTIONS.map((item, idx) => {
+                const selected = question === item.question;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleSelectSuggestedQuestion(item.question)}
+                    className={`rounded-lg border p-3 text-left transition-colors ${
+                      selected
+                        ? 'border-accent bg-accent-soft'
+                        : 'border-line bg-background hover:border-line-strong'
+                    }`}
+                  >
+                    <div
+                      className={`mb-1 flex items-center gap-1.5 text-[11px] font-medium ${
+                        selected ? 'text-accent' : 'text-muted'
+                      }`}
+                    >
+                      {renderQuestionIcon(item.iconType)}
+                      <span>{item.category}</span>
+                    </div>
+                    <div className="line-clamp-2 text-[11px] leading-relaxed text-faint">
+                      {item.question}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -327,9 +336,9 @@ export default function ConsultationForm({
               id={errorId}
               role="alert"
               aria-live="assertive"
-              className="p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-300 text-xs text-center flex items-center justify-center gap-2"
+              className="flex items-center justify-center gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-center text-xs text-danger"
             >
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+              <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
               <span>{error}</span>
             </div>
           )}
@@ -337,10 +346,13 @@ export default function ConsultationForm({
           {/* Submit / Proceed Button */}
           <button
             type="submit"
-            className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 text-purple-950 font-bold text-base tracking-wide hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(245,158,11,0.35)] flex items-center justify-center gap-2 group cursor-pointer"
+            className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-6 text-sm font-medium text-background transition-colors hover:bg-white"
           >
-            <span>ก้าวเข้าสู่พิธีเปิดสำรับไพ่</span>
-            <Sparkles className="w-5 h-5 text-purple-950 group-hover:rotate-45 transition-transform" />
+            <span>เลือกไพ่ 3 ใบ</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+              strokeWidth={1.5}
+            />
           </button>
         </form>
       </div>

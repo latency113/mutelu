@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { AlertCircle } from 'lucide-react';
 import Header from '@/components/Header';
 import CosmicBackground from '@/components/CosmicBackground';
 import ConsultationForm from '@/components/ConsultationForm';
@@ -95,8 +96,8 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-purple-950 font-sans">
-      {/* Dynamic Cosmic Background */}
+    <div className="relative min-h-screen flex flex-col justify-between font-sans">
+      {/* Static minimal background */}
       <CosmicBackground />
 
       {/* Navigation Header */}
@@ -105,7 +106,7 @@ export default function Home() {
       {/* Main Content Viewport */}
       <main
         id="main-content"
-        className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 relative z-10 flex flex-col items-center justify-center"
+        className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 relative z-10 flex flex-col items-center justify-center"
       >
         {/* Progress through the three-step journey */}
         {!isLoading && <StepIndicator current={step} />}
@@ -115,9 +116,10 @@ export default function Home() {
           <div
             role="alert"
             aria-live="assertive"
-            className="w-full max-w-xl mb-6 p-4 rounded-2xl bg-red-950/70 border border-red-500/50 text-red-200 text-xs sm:text-sm text-center shadow-lg"
+            className="w-full max-w-xl mb-6 flex items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-xs text-danger sm:text-sm"
           >
-            ⚠️ {errorMsg}
+            <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+            <span>{errorMsg}</span>
           </div>
         )}
 
@@ -164,19 +166,17 @@ export default function Home() {
         )}
       </main>
 
-      {/* Sacred Footer */}
-      <footer className="relative z-10 w-full border-t border-purple-900/30 py-6 text-center text-xs text-purple-300/60 bg-[#090417]/80 backdrop-blur-sm">
+      {/* Minimal Footer */}
+      <footer className="relative z-10 w-full border-t border-line py-8 text-center bg-background/80">
         <div className="max-w-4xl mx-auto px-4 space-y-2">
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <span className="font-semibold text-amber-300/80">🔮 MUTELU TAROT</span>
-            <span aria-hidden="true" className="text-purple-500/50">•</span>
-            <span>ศาสตร์ไพ่ยิปซีโบราณผสานพลัง</span>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+            Mutelu Tarot
           </p>
-          <p className="text-[11px] text-purple-400/50">
-            developed by khan · contact: IG khan.nn03
+          <p className="text-[11px] text-faint">
+            developed by khan · IG khan.nn03
           </p>
-          <p className="text-[11px] text-purple-400/50">
-            โปรดใช้วิจารณญาณในการรับคำทำนาย • ลิขสิทธิ์ความมงคลสำหรับสายมูทุกคน ✨
+          <p className="text-[11px] text-faint">
+            โปรดใช้วิจารณญาณในการรับคำทำนาย
           </p>
         </div>
       </footer>

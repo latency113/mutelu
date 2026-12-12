@@ -11,14 +11,12 @@ import {
   Copy,
   Check,
   RotateCcw,
-  Sparkles,
   Compass,
   Palette,
   Hash,
   ShieldCheck,
 } from 'lucide-react';
 import { toPng } from 'html-to-image';
-import confetti from 'canvas-confetti';
 
 interface HoroscopeResultProps {
   cards: DrawnCard[];
@@ -28,6 +26,8 @@ interface HoroscopeResultProps {
   zodiac: ZodiacInfo;
   onReset: () => void;
 }
+
+const HEADING_EMOJIS = /^(🌟|🔮|💡)\s*/u;
 
 export default function HoroscopeResult({
   cards,
@@ -42,41 +42,37 @@ export default function HoroscopeResult({
   const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
-    // Play sound and trigger mystic stars confetti
     soundManager.playOracleSuccess();
-
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (prefersReducedMotion) return;
-
-    try {
-      confetti({
-        particleCount: 50,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ['#f59e0b', '#c084fc', '#e9d5ff', '#38bdf8'],
-      });
-    } catch {
-      // safe fallback
-    }
   }, []);
 
-  // Format reading text for display with highlighted headings
-  const formattedReading = result.reading.split('\n').filter((l) => l.trim().length > 0);
+  // Format reading text for display with quiet section headings.
+  const formattedReading = result.reading
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  const stripHeading = (line: string) => line.replace(HEADING_EMOJIS, '').trim();
 
   // Copy reading to clipboard
   const handleCopyText = async () => {
-    const textToCopy = `🔮 ผลดูดวงไพ่ยิปซี 3 ใบ (Mutelu Tarot)\nคำถาม: ${question}\nวันเกิด: ${birthDate} (${zodiac.signTh})\n\nไพ่ที่เปิดได้:\n${cards
-      .map(
-        (c) =>
-          `• ${POSITION_INFO[c.position].titleTh}: ${c.card.nameTh} (${
-            c.isReversed ? 'หัวกลับ' : 'ตั้งตรง'
-          })`
-      )
-      .join('\n')}\n\nคำทำนาย:\n${result.reading}\n\n🌟 เลขมงคล: ${
-      result.luckyNumbers
-    } | สีมงคล: ${result.luckyColor} | ทิศมงคล: ${result.luckyDirection}`;
+    const textToCopy = `ผลดูดวงไพ่ยิปซี 3 ใบ (Mutelu Tarot)
+คำถาม: ${question}
+วันเกิด: ${birthDate} (${zodiac.signTh})
+
+ไพ่ที่เปิดได้:
+${cards
+  .map(
+    (c) =>
+      `- ${POSITION_INFO[c.position].titleTh}: ${c.card.nameTh} (${
+        c.isReversed ? 'หัวกลับ' : 'ตั้งตรง'
+      })`
+  )
+  .join('\n')}
+
+คำทำนาย:
+${result.reading}
+
+เลขมงคล: ${result.luckyNumbers} | สีมงคล: ${result.luckyColor} | ทิศมงคล: ${result.luckyDirection}`;
 
     try {
       await navigator.clipboard.writeText(textToCopy);
@@ -96,7 +92,7 @@ export default function HoroscopeResult({
       const dataUrl = await toPng(shareCardRef.current, {
         quality: 0.95,
         pixelRatio: 2,
-        backgroundColor: '#0c061e',
+        backgroundColor: '#0b0b0c',
       });
 
       const link = document.createElement('a');
@@ -111,79 +107,31 @@ export default function HoroscopeResult({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12">
-      {/* Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl glass-panel border border-amber-500/30">
-        <div className="flex items-center gap-2">
-          <span className="text-xs sm:text-sm font-semibold text-amber-300">
-            คำทำนายจากแม่หมอ AI พร้อมแล้ว
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleDownloadImage}
-            disabled={isExporting}
-            aria-busy={isExporting}
-            className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{isExporting ? 'กำลังสร้างรูปภาพ...' : 'บันทึกเป็นรูปภาพ'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCopyText}
-            className="px-3 py-1.5 rounded-xl bg-purple-900/50 hover:bg-purple-900/80 border border-purple-600/40 text-purple-200 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-300">คัดลอกแล้ว</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                <span>คัดลอกข้อความ</span>
-              </>
-            )}
-          </button>
-
-          <span className="sr-only" role="status" aria-live="polite">
-            {copied ? 'คัดลอกคำทำนายไปยังคลิปบอร์ดแล้ว' : ''}
-          </span>
-        </div>
-      </div>
-
+    <div className="w-full max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500 pb-12">
       {/* Main Exportable Container */}
       <div
         ref={shareCardRef}
-        className="glass-panel-gold rounded-3xl p-6 sm:p-10 border-2 border-amber-500/40 shadow-2xl relative overflow-hidden bg-gradient-to-b from-[#180a33] via-[#0f0621] to-[#080212]"
+        className="relative overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-10"
       >
-        {/* Mystic Aura Accents */}
-        <div className="absolute top-0 right-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-purple-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Card Header Stamp */}
-        <div className="relative text-center pb-6 border-b border-amber-500/30">
-          <div className="inline-flex items-center gap-1.5 text-amber-300 text-xs tracking-widest font-serif uppercase mb-2">
-            <span>✦ MUTELU TAROT READING ✦</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gold-gradient tracking-wide">
-            ดวงชะตาและพลังงานแห่งไพ่ 3 มิติ
+        {/* Header */}
+        <div className="border-b border-line pb-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+            Mutelu Tarot · Three-card reading
+          </p>
+          <h2 className="mt-2 text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+            ดวงชะตาและพลังงานแห่งไพ่
           </h2>
-          <div className="mt-2 text-xs sm:text-sm text-purple-200/90 font-medium">
-            คำถาม: &ldquo;{question}&rdquo;
-          </div>
-          <div className="mt-1 text-xs text-purple-300/70">
-            เจ้าชะตา: เกิด {birthDate} ({zodiac.signTh} ธาตุ{zodiac.element})
+          <div className="mt-3 space-y-1 text-xs text-muted">
+            <p className="line-clamp-2">คำถาม: “{question}”</p>
+            <p className="text-faint">
+              เกิด {birthDate} · {zodiac.signTh} ธาตุ{zodiac.element}
+            </p>
           </div>
         </div>
 
-        {/* The 3 Cards Visual Presentation */}
+        {/* The 3 Cards */}
         <div className="py-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-6 justify-items-center">
+          <div className="grid grid-cols-1 justify-items-center gap-5 md:grid-cols-3">
             {cards.map((drawn, idx) => {
               const posInfo = POSITION_INFO[drawn.position];
               const { card, isReversed } = drawn;
@@ -191,63 +139,48 @@ export default function HoroscopeResult({
               return (
                 <div
                   key={idx}
-                  className="w-full max-w-[240px] rounded-2xl p-4 bg-purple-950/50 border border-amber-500/30 flex flex-col items-center justify-between shadow-xl text-center"
+                  className="flex w-full max-w-[240px] flex-col items-center rounded-xl border border-line bg-surface-2 p-4 text-center"
                 >
-                  {/* Position Tag */}
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 mb-3">
-                    <PositionIcon position={drawn.position} />
+                  <span className="mb-3 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
+                    <PositionIcon
+                      position={drawn.position}
+                      className="h-3 w-3 text-faint"
+                    />
                     <span>{posInfo.titleTh.split('/')[0]}</span>
                   </span>
 
-                  {/* Card Artwork Image & Roman */}
-                  <div className="relative w-28 h-44 sm:w-32 sm:h-48 rounded-xl border-2 border-amber-400/40 overflow-hidden shadow-lg bg-black/60 my-2 flex items-center justify-center">
+                  <div className="relative my-2 flex h-44 w-28 items-center justify-center overflow-hidden rounded-md border border-line bg-black/50 sm:h-48 sm:w-32">
                     {card.image ? (
                       <img
                         src={card.image}
                         alt={card.nameEn}
-                        className={`w-full h-full object-contain p-1 transition-transform duration-300 ${
+                        className={`tarot-art h-full w-full object-contain p-1 transition-transform duration-300 ${
                           isReversed ? 'rotate-180' : ''
                         }`}
                         loading="eager"
                       />
                     ) : (
-                      <div className="flex flex-col items-center justify-center">
-                        <span className="text-3xl">{card.symbol}</span>
-                      </div>
-                    )}
-
-                    <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 border border-amber-400/30 text-[9px] text-amber-300 font-mono">
-                      {card.roman}
-                    </div>
-                    {card.suitTh && (
-                      <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-purple-950/90 border border-purple-500/40 text-[8px] text-purple-200">
-                        {card.suitTh}
-                      </div>
+                      <span className="text-3xl text-muted">{card.symbol}</span>
                     )}
                   </div>
 
-                  {/* Card Title & Orientation Badge */}
                   <div className="mt-2">
-                    <h4 className="text-sm font-bold text-amber-200 truncate">
+                    <h4 className="truncate text-sm font-medium text-ink">
                       {card.nameEn}
                     </h4>
-                    <p className="text-xs text-purple-300 truncate">
+                    <p className="truncate text-xs text-faint">
                       {card.nameTh.split('(')[0]}
                     </p>
-
                     <span
-                      className={`inline-block mt-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        isReversed
-                          ? 'bg-rose-950/80 border border-rose-500/50 text-rose-300'
-                          : 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-300'
+                      className={`mt-2 inline-block font-mono text-[9px] uppercase tracking-wider ${
+                        isReversed ? 'text-danger' : 'text-success'
                       }`}
                     >
-                      {isReversed ? 'ไพ่หัวกลับ (Reversed)' : 'ไพ่ตั้งตรง (Upright)'}
+                      {isReversed ? 'Reversed' : 'Upright'}
                     </span>
                   </div>
 
-                  {/* Keywords */}
-                  <div className="mt-3 text-[11px] text-purple-300/80 italic leading-snug">
+                  <div className="mt-3 line-clamp-3 text-[11px] leading-snug text-faint">
                     {isReversed ? card.reversedMeaning : card.uprightMeaning}
                   </div>
                 </div>
@@ -256,14 +189,16 @@ export default function HoroscopeResult({
           </div>
         </div>
 
-        {/* AI Reading Content Section */}
-        <div className="relative p-6 sm:p-8 rounded-2xl bg-purple-950/70 border border-amber-500/30 shadow-xl space-y-4">
-          <div className="flex items-center gap-2 text-amber-300 font-semibold text-sm border-b border-purple-800/50 pb-2">
-            <Sparkles className="w-4 h-4 text-amber-300" />
-            <span>คำทำนายจาก แม่หมอ AI</span>
+        {/* Reading Content */}
+        <div className="rounded-xl border border-line bg-surface-2 p-6 sm:p-8">
+          <div className="mb-4 flex items-center gap-2 border-b border-line pb-3">
+            <span className="h-1 w-1 rounded-full bg-accent" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
+              Reading
+            </span>
           </div>
 
-          <div className="space-y-3 text-sm sm:text-base text-purple-100 leading-relaxed font-normal">
+          <div className="space-y-3 text-sm leading-relaxed">
             {formattedReading.map((paragraph, index) => {
               const isHeading =
                 paragraph.startsWith('🌟') ||
@@ -274,15 +209,30 @@ export default function HoroscopeResult({
                 return (
                   <div
                     key={index}
-                    className="pt-2 font-bold text-amber-300 text-sm sm:text-base border-t border-purple-800/30 first:border-t-0 first:pt-0"
+                    className="flex items-start gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0"
                   >
-                    {paragraph}
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                    <h3 className="text-xs font-medium text-ink">
+                      {stripHeading(paragraph)}
+                    </h3>
                   </div>
                 );
               }
 
+              if (paragraph.startsWith('•') || paragraph.startsWith('-')) {
+                return (
+                  <p
+                    key={index}
+                    className="flex gap-2 pl-1 text-muted"
+                  >
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-line-strong" />
+                    <span>{paragraph.replace(/^[•-]\s*/, '')}</span>
+                  </p>
+                );
+              }
+
               return (
-                <p key={index} className="text-purple-200/90 leading-relaxed pl-1">
+                <p key={index} className="text-muted">
                   {paragraph}
                 </p>
               );
@@ -290,85 +240,80 @@ export default function HoroscopeResult({
           </div>
         </div>
 
-        {/* Auspicious Daily Highlights Grid */}
-        <div className="mt-8 pt-6 border-t border-amber-500/30 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {/* Lucky Number */}
-          <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-800/40 text-center">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-purple-300/80 mb-1">
-              <Hash className="w-3.5 h-3.5 text-amber-400" />
+        {/* Auspicious Highlights */}
+        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-line pt-6 sm:grid-cols-4">
+          <div className="rounded-lg border border-line bg-background p-4 text-center">
+            <div className="mb-1 flex items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint">
+              <Hash className="h-3 w-3" strokeWidth={1.5} />
               <span>เลขนำโชค</span>
             </div>
-            <div className="text-base sm:text-lg font-extrabold text-amber-300 font-mono">
+            <div className="font-mono text-base font-medium text-ink">
               {result.luckyNumbers || '8, 9'}
             </div>
           </div>
 
-          {/* Lucky Color */}
-          <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-800/40 text-center">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-purple-300/80 mb-1">
-              <Palette className="w-3.5 h-3.5 text-purple-400" />
-              <span>สีมงคลเสริมดวง</span>
+          <div className="rounded-lg border border-line bg-background p-4 text-center">
+            <div className="mb-1 flex items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint">
+              <Palette className="h-3 w-3" strokeWidth={1.5} />
+              <span>สีมงคล</span>
             </div>
-            <div className="text-xs sm:text-sm font-bold text-purple-200 truncate">
+            <div className="truncate text-xs font-medium text-ink">
               {result.luckyColor || 'ม่วงอเมทิสต์'}
             </div>
           </div>
 
-          {/* Lucky Direction */}
-          <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-800/40 text-center">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-purple-300/80 mb-1">
-              <Compass className="w-3.5 h-3.5 text-sky-400" />
-              <span>ทิศมงคลรับทรัพย์</span>
+          <div className="rounded-lg border border-line bg-background p-4 text-center">
+            <div className="mb-1 flex items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint">
+              <Compass className="h-3 w-3" strokeWidth={1.5} />
+              <span>ทิศมงคล</span>
             </div>
-            <div className="text-xs sm:text-sm font-bold text-purple-200 truncate">
+            <div className="truncate text-xs font-medium text-ink">
               {result.luckyDirection ? result.luckyDirection.split('(')[0] : 'ทิศเหนือ'}
             </div>
           </div>
 
-          {/* Lucky Gemstone */}
-          <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-800/40 text-center">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-purple-300/80 mb-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>อัญมณีคู่บารมี</span>
+          <div className="rounded-lg border border-line bg-background p-4 text-center">
+            <div className="mb-1 flex items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint">
+              <ShieldCheck className="h-3 w-3" strokeWidth={1.5} />
+              <span>อัญมณี</span>
             </div>
-            <div className="text-xs sm:text-sm font-bold text-purple-200 truncate">
+            <div className="truncate text-xs font-medium text-ink">
               {zodiac.auspiciousStone.split(',')[0]}
             </div>
           </div>
         </div>
 
-        {/* Footer Watermark */}
-        <div className="mt-8 text-center text-[11px] text-purple-400/60 font-serif tracking-widest uppercase">
-          MUTELU TAROT • AI HOROSCOPE ORACLE
+        <div className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+          Mutelu Tarot
         </div>
       </div>
 
-      {/* Bottom Action Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+      {/* Bottom Actions */}
+      <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
         <button
           type="button"
           onClick={handleDownloadImage}
           disabled={isExporting}
           aria-busy={isExporting}
-          className="w-full sm:w-auto px-5 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line px-5 py-2.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-ink sm:w-auto"
         >
-          <Download className="w-4 h-4" />
-          <span>{isExporting ? 'กำลังสร้างรูปภาพ...' : 'บันทึกเป็นรูปภาพการ์ดคำทำนาย'}</span>
+          <Download className="h-4 w-4" strokeWidth={1.5} />
+          <span>{isExporting ? 'กำลังสร้างรูปภาพ' : 'บันทึกเป็นรูปภาพ'}</span>
         </button>
 
         <button
           type="button"
           onClick={handleCopyText}
-          className="w-full sm:w-auto px-5 py-3 rounded-xl bg-purple-900/50 hover:bg-purple-900/80 border border-purple-600/40 text-purple-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line px-5 py-2.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-ink sm:w-auto"
         >
           {copied ? (
             <>
-              <Check className="w-4 h-4 text-emerald-400" />
-              <span className="text-emerald-300">คัดลอกข้อความแล้ว</span>
+              <Check className="h-4 w-4 text-success" strokeWidth={1.5} />
+              <span className="text-success">คัดลอกแล้ว</span>
             </>
           ) : (
             <>
-              <Copy className="w-4 h-4" />
+              <Copy className="h-4 w-4" strokeWidth={1.5} />
               <span>คัดลอกคำทำนาย</span>
             </>
           )}
@@ -377,12 +322,16 @@ export default function HoroscopeResult({
         <button
           type="button"
           onClick={onReset}
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-purple-950 font-bold text-xs transition-all shadow-lg hover:brightness-110 flex items-center justify-center gap-2 cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-6 py-2.5 text-xs font-medium text-background transition-colors hover:bg-white sm:w-auto"
         >
-          <RotateCcw className="w-4 h-4" />
-          <span>ดูดวงใหม่อีกครั้ง</span>
+          <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+          <span>ดูดวงใหม่</span>
         </button>
       </div>
+
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? 'คัดลอกคำทำนายไปยังคลิปบอร์ดแล้ว' : ''}
+      </span>
     </div>
   );
 }

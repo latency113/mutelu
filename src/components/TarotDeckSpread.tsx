@@ -8,7 +8,6 @@ import TarotCardItem from './TarotCardItem';
 import PositionIcon from './PositionIcon';
 import { soundManager } from '@/lib/sound';
 import {
-  Sparkles,
   Shuffle,
   Eye,
   ArrowLeft,
@@ -21,6 +20,8 @@ import {
   Droplet,
   Wind,
   Mountain,
+  Plus,
+  ArrowRight,
 } from 'lucide-react';
 
 interface TarotDeckSpreadProps {
@@ -213,53 +214,51 @@ export default function TarotDeckSpread({
   };
 
   const suitsList = [
-    { id: 'all', label: 'ทั้งหมด (78 ใบ)', count: 78, icon: Layers },
-    { id: 'major', label: 'Major Arcana (22 ใบ)', count: 22, icon: Sparkles },
-    { id: 'cups', label: 'ถ้วย Cups (14 ใบ)', count: 14, icon: Droplet },
-    { id: 'pentacles', label: 'เหรียญ Pentacles (14 ใบ)', count: 14, icon: Mountain },
-    { id: 'swords', label: 'ดาบ Swords (14 ใบ)', count: 14, icon: Wind },
-    { id: 'wands', label: 'ไม้เท้า Wands (14 ใบ)', count: 14, icon: Flame },
+    { id: 'all', label: 'ทั้งหมด', count: 78, icon: Layers },
+    { id: 'major', label: 'Major', count: 22, icon: SparklesIcon },
+    { id: 'cups', label: 'ถ้วย', count: 14, icon: Droplet },
+    { id: 'pentacles', label: 'เหรียญ', count: 14, icon: Mountain },
+    { id: 'swords', label: 'ดาบ', count: 14, icon: Wind },
+    { id: 'wands', label: 'ไม้เท้า', count: 14, icon: Flame },
   ];
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 animate-in fade-in duration-300">
+    <div className="w-full max-w-6xl mx-auto space-y-6 animate-in fade-in duration-300">
       {/* Top Bar: Question summary & back button */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl glass-panel border border-purple-800/40">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onBackToForm}
-            className="p-2 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-700/50 text-purple-200 transition-colors flex items-center gap-1.5 text-xs cursor-pointer"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-2 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink"
             title="แก้ไขข้อมูลวันเกิดหรือคำถาม"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>ย้อนกลับ</span>
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+            <span className="hidden sm:inline">ย้อนกลับ</span>
           </button>
-          <div>
-            <div className="text-xs text-amber-300/80 font-medium flex items-center gap-2">
-              <span>คำถามที่ตั้งจิต:</span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[11px] text-faint">
+              <span>คำถาม</span>
               {zodiacSign && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-900/60 text-purple-200 border border-purple-700/40">
-                  {zodiacSign} • เกิด {birthDate}
+                <span className="truncate">
+                  · {zodiacSign} · {birthDate}
                 </span>
               )}
             </div>
-            <p className="text-sm text-purple-100 font-medium line-clamp-1">
-              &ldquo;{question}&rdquo;
-            </p>
+            <p className="truncate text-sm text-ink">“{question}”</p>
           </div>
         </div>
 
         {/* Action Buttons: Reset & Auto Draw */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {drawnCardIds.length > 0 && (
             <button
               type="button"
               onClick={handleResetPicks}
-              className="px-3 py-2 rounded-xl bg-purple-950/70 hover:bg-purple-900 border border-purple-700/50 text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink"
               title="เริ่มเลือกไพ่ใหม่"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>เลือกใหม่</span>
             </button>
           )}
@@ -267,34 +266,34 @@ export default function TarotDeckSpread({
           <button
             type="button"
             onClick={handleAutoDraw}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-900 to-indigo-900 hover:from-purple-850 hover:to-indigo-850 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-2 transition-all hover:border-amber-400 shadow-md cursor-pointer"
+            className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-line-strong"
           >
-            <Shuffle className="w-4 h-4 text-amber-300 animate-spin-slow" aria-hidden="true" />
-            <span>สุ่มไพ่ 3 ใบอัตโนมัติ (ครบ 78 ใบ)</span>
+            <Shuffle className="h-4 w-4 text-faint" strokeWidth={1.5} aria-hidden="true" />
+            <span>สุ่มไพ่ 3 ใบ</span>
           </button>
         </div>
       </div>
 
       {/* 3 Selected Card Slots Section */}
       <div className="space-y-4">
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium mb-2">
-            <span>✨ สำรับไพ่ทาโรต์เต็มชุด 78 ใบ (Major 22 + Minor 56)</span>
-          </div>
-          <h3 aria-live="polite" className="text-xl sm:text-2xl font-bold text-gold-gradient">
+        <div className="space-y-1.5 text-center">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+            Draw
+          </p>
+          <h3 aria-live="polite" className="text-lg font-medium text-ink sm:text-xl">
             {isComplete
-              ? 'เปิดไพ่เพื่อสดับฟังเสียงสวรรค์'
-              : `เลือกไพ่ที่ดึงดูดใจคุณ (${drawnCardIds.length}/3 ใบ)`}
+              ? 'เปิดไพ่เพื่ออ่านความหมาย'
+              : `เลือกไพ่ที่ดึงดูดใจคุณ (${drawnCardIds.length}/3)`}
           </h3>
-          <p className="text-xs sm:text-sm text-purple-300/80 mt-1">
+          <p className="text-xs text-faint">
             {isComplete
-              ? 'คลิกที่ใบการ์ดเพื่อพลิกดูชะตา หรือกด "เปิดไพ่ทั้ง 3 ใบ" ได้ทันที'
-              : 'เพ่งสมาธิไปยังสำรับด้านล่าง แล้วคลิกเลือกไพ่ที่จิตสัมผัสเรียกร้อง'}
+              ? 'คลิกที่ใบการ์ดเพื่อพลิกดู หรือเปิดทั้งสามใบพร้อมกัน'
+              : 'เพ่งสมาธิ แล้วเลือกไพ่ที่จิตสัมผัสเรียกหาจากสำรับด้านล่าง'}
           </p>
         </div>
 
         {/* The 3 Cards Container */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 justify-items-center py-4">
+        <div className="grid grid-cols-1 justify-items-center gap-6 py-2 md:grid-cols-3">
           {positions.map((pos, idx) => {
             const cardData = selectedCards[idx];
             const isFlipped = revealedStates[idx];
@@ -311,23 +310,20 @@ export default function TarotDeckSpread({
                   />
                 ) : (
                   <div className="flex flex-col items-center">
-                    <div className="mb-2.5 text-center">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-950/60 border border-purple-800/40 text-purple-300">
-                        <PositionIcon position={pos} className="w-3.5 h-3.5 text-purple-300" />
-                        <span>{idx === 0 ? 'ใบที่ 1 (อดีต)' : idx === 1 ? 'ใบที่ 2 (ปัจจุบัน)' : 'ใบที่ 3 (อนาคต)'}</span>
+                    <div className="mb-2.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
+                      <PositionIcon position={pos} className="h-3 w-3 text-faint" />
+                      <span>
+                        {idx === 0 ? 'อดีต' : idx === 1 ? 'ปัจจุบัน' : 'อนาคต'}
                       </span>
                     </div>
-                    {/* Empty Slot Placeholder */}
-                    <div className="w-52 h-[320px] sm:w-60 sm:h-[370px] rounded-2xl border-2 border-dashed border-purple-700/40 bg-purple-950/20 flex flex-col items-center justify-center p-6 text-center text-purple-400/60">
-                      <div className="w-16 h-16 rounded-full border border-purple-700/30 flex items-center justify-center mb-3">
-                        <Sparkles className="w-6 h-6 text-purple-500/50" />
+                    <div className="flex h-[320px] w-52 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-line bg-surface text-center text-faint sm:h-[370px] sm:w-60">
+                      <Plus className="h-5 w-5" strokeWidth={1.5} />
+                      <div>
+                        <p className="text-xs text-muted">ตำแหน่ง {idx + 1}</p>
+                        <p className="mt-1 text-[11px] text-faint">
+                          เลือกไพ่จากสำรับด้านล่าง
+                        </p>
                       </div>
-                      <p className="text-xs font-medium text-purple-300/60">
-                        ตำแหน่ง {idx + 1}
-                      </p>
-                      <p className="text-[11px] text-purple-400/40 mt-1">
-                        คลิกเลือกไพ่จากสำรับ 78 ใบด้านล่าง
-                      </p>
                     </div>
                   </div>
                 )}
@@ -337,74 +333,71 @@ export default function TarotDeckSpread({
         </div>
 
         {/* Action Controls for Revealing / Submitting */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+        <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
           {isComplete && !isAllRevealed && (
             <button
               type="button"
               onClick={handleFlipAll}
-              className="px-6 py-3 rounded-xl bg-purple-900/80 hover:bg-purple-800 border border-purple-500/50 text-amber-300 text-sm font-semibold flex items-center gap-2 transition-all shadow-lg cursor-pointer"
+              className="flex items-center gap-2 rounded-lg border border-line px-5 py-2.5 text-sm text-muted transition-colors hover:border-line-strong hover:text-ink"
             >
-              <Eye className="w-4 h-4 text-amber-300" />
-              <span>พลิกเปิดไพ่ทั้ง 3 ใบ</span>
+              <Eye className="h-4 w-4" strokeWidth={1.5} />
+              <span>เปิดไพ่ทั้ง 3 ใบ</span>
             </button>
           )}
 
           {isComplete && (
             <motion.button
               type="button"
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
               onClick={handleSubmit}
               disabled={isLoading}
-              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 text-purple-950 font-bold text-base tracking-wide shadow-[0_0_30px_rgba(245,158,11,0.4)] flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 rounded-lg bg-ink px-6 py-2.5 text-sm font-medium text-background transition-colors hover:bg-white disabled:opacity-50"
             >
-              <Sparkles className="w-5 h-5 text-purple-950 animate-pulse" />
-              <span>{isLoading ? 'แม่หมอกำลังสื่อสารกับดวงดาว...' : 'รับคำทำนายจากแม่หมอ AI'}</span>
+              <span>{isLoading ? 'กำลังอ่านไพ่...' : 'รับคำทำนาย'}</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </motion.button>
           )}
         </div>
       </div>
 
-      {/* Interactive Deck Spread & Card Browser (All 78 Cards) */}
-      <div className="glass-panel rounded-3xl p-5 sm:p-7 border border-purple-800/40 relative overflow-hidden space-y-5">
-        {/* Section Header with Total Breakdown Info */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-purple-800/40">
+      {/* Interactive Deck Spread & Card Browser */}
+      <div className="space-y-5 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        {/* Section Header */}
+        <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 md:flex-row md:items-center">
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2">
-                <span>สำรับไพ่ทาโรต์ 78 ใบสมบูรณ์</span>
+              <h4 className="text-sm font-medium text-ink sm:text-base">
+                สำรับไพ่ 78 ใบ
               </h4>
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-900/80 border border-purple-600/40 text-purple-200">
-                {filteredCards.length} ใบในหมวดนี้
+              <span className="font-mono text-[11px] text-faint">
+                {filteredCards.length}
               </span>
             </div>
-            <p className="text-xs text-purple-300/70 mt-0.5">
-              แบ่งเป็น 2 ส่วน: Major Arcana 22 ใบ และ Minor Arcana 56 ใบ (ถ้วย, เหรียญ, ดาบ, ไม้เท้า)
+            <p className="mt-0.5 text-xs text-faint">
+              Major Arcana 22 ใบ และ Minor Arcana 56 ใบ
             </p>
           </div>
 
-          {/* Toggle View: Card Backs vs Authentic Images */}
-          <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
-            <button
-              type="button"
-              onClick={() => setShowCardFaces(!showCardFaces)}
-              aria-pressed={showCardFaces}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 cursor-pointer ${
-                showCardFaces
-                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
-                  : 'bg-purple-950/60 border-purple-700/50 text-purple-300 hover:text-amber-300'
-              }`}
-            >
-              <Eye className="w-3.5 h-3.5 text-amber-400" />
-              <span>{showCardFaces ? 'แสดงหลังไพ่ (ตั้งจิต)' : 'เปิดดูรูปภาพไพ่ทั้งหมด'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowCardFaces(!showCardFaces)}
+            aria-pressed={showCardFaces}
+            className={`flex items-center gap-1.5 self-start rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors md:self-auto ${
+              showCardFaces
+                ? 'border-line-strong bg-surface-2 text-ink'
+                : 'border-line text-faint hover:text-muted'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>{showCardFaces ? 'แสดงหลังไพ่' : 'ดูรูปไพ่'}</span>
+          </button>
         </div>
 
-        {/* Suit Category Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none text-xs">
+        {/* Suit Filter Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-none">
           {suitsList.map((item) => {
             const Icon = item.icon;
             const isActive = selectedSuit === item.id;
@@ -414,44 +407,50 @@ export default function TarotDeckSpread({
                 type="button"
                 onClick={() => setSelectedSuit(item.id as FilterSuit)}
                 aria-pressed={isActive}
-                className={`px-3 py-1.5 rounded-xl font-medium whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 font-medium transition-colors ${
                   isActive
-                    ? 'bg-gradient-to-r from-amber-500/20 to-purple-600/20 border border-amber-400/60 text-amber-200 shadow-sm'
-                    : 'bg-purple-950/40 border border-purple-800/30 text-purple-300 hover:bg-purple-900/50 hover:text-purple-100'
+                    ? 'border-line-strong bg-surface-2 text-ink'
+                    : 'border-transparent text-faint hover:text-muted'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-amber-400' : 'text-purple-400'}`} />
+                <Icon
+                  className={`h-3.5 w-3.5 ${isActive ? 'text-accent' : 'text-faint'}`}
+                  strokeWidth={1.5}
+                />
                 <span>{item.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Search Input Bar */}
+        {/* Search */}
         <div className="relative max-w-md">
-          <Search className="w-4 h-4 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
+            strokeWidth={1.5}
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="ค้นหาชื่อไพ่"
-            placeholder="ค้นหาชื่อไพ่ (เช่น The Fool, ถ้วย, เหรียญ, ดาบ, ไม้เท้า)..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl bg-purple-950/50 border border-purple-800/40 text-purple-100 placeholder-purple-400/50 text-xs focus:outline-none focus:border-amber-400/60 transition-colors"
+            placeholder="ค้นหาชื่อไพ่"
+            className="w-full rounded-lg border border-line bg-background py-2 pl-9 pr-8 text-xs text-ink placeholder:text-faint transition-colors focus:border-line-strong focus:outline-none focus:ring-1 focus:ring-accent/30"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="ล้างคำค้นหา"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-purple-400 hover:text-purple-200 p-0.5"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-faint hover:text-ink"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           )}
         </div>
 
         {/* Cards Grid */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2 max-w-5xl mx-auto max-h-[500px] overflow-y-auto pr-1">
+        <div className="mx-auto flex max-h-[500px] max-w-5xl flex-wrap items-center justify-center gap-2 overflow-y-auto pb-2 pr-1 sm:gap-2.5">
           <AnimatePresence>
             {filteredCards.map((card) => {
               const isSelected = drawnCardIds.includes(card.id);
@@ -466,8 +465,8 @@ export default function TarotDeckSpread({
                   aria-label={`${card.nameTh} (${card.nameEn})${
                     isSelected ? ' — เลือกแล้ว' : ' — เลือกไพ่ใบนี้'
                   }`}
-                  whileHover={!isSelected ? { y: -8, scale: 1.05 } : {}}
-                  whileTap={!isSelected ? { scale: 0.95 } : {}}
+                  whileHover={!isSelected ? { y: -3 } : {}}
+                  whileTap={!isSelected ? { scale: 0.97 } : {}}
                   onClick={() => !isSelected && handleSelectCard(card)}
                   onKeyDown={(e) => {
                     if (isSelected) return;
@@ -476,64 +475,52 @@ export default function TarotDeckSpread({
                       handleSelectCard(card);
                     }
                   }}
-                  className={`relative cursor-pointer transition-all ${
-                    isSelected
-                      ? 'opacity-20 pointer-events-none filter grayscale'
-                      : 'opacity-100'
+                  className={`relative cursor-pointer transition-opacity ${
+                    isSelected ? 'pointer-events-none opacity-25' : 'opacity-100'
                   }`}
-                  title={`${card.nameTh} (${card.nameEn}) - คลิกเพื่อเลือก`}
+                  title={`${card.nameTh} (${card.nameEn})`}
                 >
                   {showCardFaces ? (
-                    /* Display Authentic Card Artwork Image */
-                    <div className="w-16 h-28 sm:w-20 sm:h-36 rounded-xl bg-black/60 border border-amber-400/50 p-0.5 flex flex-col items-center justify-between shadow-md hover:border-amber-300 hover:shadow-[0_0_15px_rgba(245,158,11,0.5)] overflow-hidden relative group">
-                      <div className="w-full h-full rounded-lg overflow-hidden relative bg-black/40">
+                    <div className="group relative flex h-24 w-14 flex-col items-center justify-between overflow-hidden rounded-md border border-line bg-background p-0.5 shadow-sm transition-colors hover:border-line-strong sm:h-28 sm:w-16">
+                      <div className="relative h-full w-full overflow-hidden rounded bg-black/40">
                         <img
                           src={card.image}
                           alt={card.nameEn}
-                          className="w-full h-full object-cover rounded"
+                          className="tarot-art h-full w-full rounded object-cover"
                           loading="lazy"
                         />
-                        {/* Overlay Card Name on Hover */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-1 flex flex-col justify-end text-center">
-                          <span className="text-[9px] font-bold text-amber-200 truncate">
+                        <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/40 to-transparent p-1 text-center opacity-0 transition-opacity group-hover:opacity-100">
+                          <span className="truncate text-[9px] font-medium text-ink">
                             {card.nameEn}
                           </span>
-                          <span className="text-[8px] text-purple-200 truncate">
+                          <span className="truncate text-[8px] text-muted">
                             {card.nameTh.split('(')[0]}
                           </span>
                         </div>
                       </div>
 
-                      {/* Info preview button */}
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           openPreview(card);
                         }}
-                        className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-amber-300 hover:bg-amber-400 hover:text-black opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity shadow"
+                        className="absolute right-1 top-1 rounded-full border border-line bg-background/90 p-0.5 text-faint opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
                         title="ดูรายละเอียดไพ่"
                         aria-label={`ดูรายละเอียดไพ่ ${card.nameEn}`}
                       >
-                        <Info className="w-3 h-3" />
+                        <Info className="h-3 w-3" strokeWidth={1.5} />
                       </button>
                     </div>
                   ) : (
-                    /* Display Mystical Ornate Card Back */
-                    <div className="w-14 h-24 sm:w-16 sm:h-28 rounded-xl bg-gradient-to-b from-[#2a1352] to-[#110626] border border-amber-400/50 p-1 flex flex-col items-center justify-between shadow-md hover:border-amber-300 hover:shadow-[0_0_15px_rgba(245,158,11,0.5)] group">
-                      <div className="w-full flex items-center justify-between text-[8px] text-amber-400/60 font-serif">
-                        <span>✦</span>
-                        <span className="text-[7px] text-purple-300/80 font-mono">
-                          {card.roman}
-                        </span>
-                        <span>✦</span>
-                      </div>
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-amber-400/30 flex items-center justify-center text-xs group-hover:scale-110 transition-transform">
-                        {card.symbol}
-                      </div>
-                      <div className="text-[8px] text-purple-300/80 font-mono truncate max-w-[55px] text-center">
-                        {card.suitTh || 'ชุดหลัก'}
-                      </div>
+                    <div className="group flex h-24 w-14 flex-col items-center justify-between rounded-md border border-line bg-surface-2 p-1.5 transition-colors hover:border-line-strong sm:h-28 sm:w-16">
+                      <span className="font-mono text-[8px] text-faint">
+                        {card.roman}
+                      </span>
+                      <span className="h-3.5 w-3.5 rotate-45 border border-line-strong transition-colors group-hover:border-muted" />
+                      <span className="max-w-[52px] truncate font-mono text-[8px] text-faint">
+                        {card.suit === 'major' ? 'major' : card.suitTh}
+                      </span>
                     </div>
                   )}
                 </motion.div>
@@ -543,8 +530,8 @@ export default function TarotDeckSpread({
         </div>
 
         {filteredCards.length === 0 && (
-          <div className="text-center py-8 text-purple-300/60 text-xs">
-            ไม่พบไพ่ที่ตรงกับคำค้นหา &ldquo;{searchQuery}&rdquo;
+          <div className="py-8 text-center text-xs text-faint">
+            ไม่พบไพ่ที่ตรงกับ “{searchQuery}”
           </div>
         )}
       </div>
@@ -557,74 +544,72 @@ export default function TarotDeckSpread({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closePreview}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           >
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
+              initial={{ scale: 0.98, y: 8 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
+              exit={{ scale: 0.98, y: 8 }}
               role="dialog"
               aria-modal="true"
               aria-labelledby="card-preview-title"
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-md w-full rounded-3xl glass-panel-gold border-2 border-amber-400/50 p-6 bg-gradient-to-b from-[#1b0a38] to-[#0c031a] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+              className="relative max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-2xl"
             >
               <button
                 type="button"
                 ref={previewCloseRef}
                 onClick={closePreview}
                 aria-label="ปิดรายละเอียดไพ่"
-                className="absolute top-4 right-4 p-1.5 rounded-full bg-purple-950/70 hover:bg-purple-900 border border-purple-700/50 text-purple-200 transition-colors cursor-pointer"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
 
-              <div className="text-center space-y-1">
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-semibold">
-                  {previewCard.suitTh || 'Major Arcana'} • ธาตุ{previewCard.element}
-                </span>
-                <h3 id="card-preview-title" className="text-xl font-bold text-amber-200">
+              <div className="space-y-1 pr-8">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
+                  {previewCard.suitTh || 'Major Arcana'} · {previewCard.element}
+                </p>
+                <h3 id="card-preview-title" className="text-xl font-medium text-ink">
                   {previewCard.nameEn}
                 </h3>
-                <p className="text-xs text-purple-300 font-medium">
-                  {previewCard.nameTh}
-                </p>
+                <p className="text-xs text-faint">{previewCard.nameTh}</p>
               </div>
 
-              {/* Artwork image */}
-              <div className="w-44 h-72 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-xl bg-black">
+              <div className="mx-auto h-72 w-44 overflow-hidden rounded-md border border-line bg-black">
                 <img
                   src={previewCard.image}
                   alt={previewCard.nameEn}
-                  className="w-full h-full object-contain p-1"
+                  className="tarot-art h-full w-full object-contain p-1"
                 />
               </div>
 
-              {/* Keywords */}
               <div className="flex flex-wrap justify-center gap-1.5">
                 {previewCard.keywords.map((kw, i) => (
                   <span
                     key={i}
-                    className="text-[10px] px-2 py-0.5 rounded-md bg-purple-900/60 border border-purple-600/40 text-purple-200"
+                    className="rounded border border-line px-2 py-0.5 text-[10px] text-faint"
                   >
-                    #{kw}
+                    {kw}
                   </span>
                 ))}
               </div>
 
-              {/* Meanings */}
-              <div className="space-y-2 text-xs text-purple-200/90 pt-2 border-t border-purple-800/40">
+              <div className="space-y-3 border-t border-line pt-4 text-xs">
                 <div>
-                  <span className="font-bold text-emerald-300">✨ ความหมายตั้งตรง (Upright):</span>{' '}
-                  <span>{previewCard.uprightMeaning}</span>
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-success">
+                    Upright
+                  </span>
+                  <span className="text-muted">{previewCard.uprightMeaning}</span>
                 </div>
                 <div>
-                  <span className="font-bold text-rose-300">🔄 ความหมายหัวกลับ (Reversed):</span>{' '}
-                  <span>{previewCard.reversedMeaning}</span>
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-danger">
+                    Reversed
+                  </span>
+                  <span className="text-muted">{previewCard.reversedMeaning}</span>
                 </div>
               </div>
 
-              {/* Select card button inside modal */}
               {!drawnCardIds.includes(previewCard.id) && !isComplete && (
                 <button
                   type="button"
@@ -632,10 +617,10 @@ export default function TarotDeckSpread({
                     handleSelectCard(previewCard);
                     setPreviewCard(null);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-purple-950 font-bold text-xs shadow-lg hover:from-amber-400 hover:to-amber-500 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-medium text-background transition-colors hover:bg-white"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-purple-950" />
-                  <span>เลือกไพ่ใบนี้ลงสำรับ ({drawnCardIds.length + 1}/3)</span>
+                  <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>เลือกไพ่ใบนี้ ({drawnCardIds.length + 1}/3)</span>
                 </button>
               )}
             </motion.div>
@@ -643,5 +628,23 @@ export default function TarotDeckSpread({
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+// Small symbol used for the Major Arcana tab, kept local to avoid an extra icon import.
+function SparklesIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+    </svg>
   );
 }
