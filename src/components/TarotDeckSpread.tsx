@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TarotCard, DrawnCard, CardPosition, CardSuit } from '@/types/tarot';
+import { TarotCard, DrawnCard, CardPosition } from '@/types/tarot';
 import { TAROT_DECK } from '@/data/tarotCards';
 import TarotCardItem from './TarotCardItem';
 import PositionIcon from './PositionIcon';
@@ -34,6 +34,17 @@ interface TarotDeckSpreadProps {
 
 type FilterSuit = 'all' | 'major' | 'cups' | 'pentacles' | 'swords' | 'wands';
 
+const REVERSED_PROBABILITY = 0.28;
+
+// Randomness lives outside the component so the render path stays pure.
+function drawOrientation(): boolean {
+  return Math.random() < REVERSED_PROBABILITY;
+}
+
+function shuffleDeck(cards: TarotCard[]): TarotCard[] {
+  return [...cards].sort(() => Math.random() - 0.5);
+}
+
 export default function TarotDeckSpread({
   question,
   birthDate,
@@ -62,6 +73,41 @@ export default function TarotDeckSpread({
   const [searchQuery, setSearchQuery] = useState('');
   const [showCardFaces, setShowCardFaces] = useState(false);
   const [previewCard, setPreviewCard] = useState<TarotCard | null>(null);
+  const previewCloseRef = useRef<HTMLButtonElement | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  const openPreview = (card: TarotCard) => {
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    setPreviewCard(card);
+  };
+
+  const closePreview = () => {
+    setPreviewCard(null);
+    lastFocusedRef.current?.focus();
+  };
+
+  // Keep the card preview dialog accessible: Escape closes, focus is managed,
+  // and background scrolling is locked while it is open.
+  useEffect(() => {
+    if (!previewCard) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPreviewCard(null);
+        lastFocusedRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    previewCloseRef.current?.focus();
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [previewCard]);
 
   const positions: CardPosition[] = ['past', 'present', 'future'];
 
@@ -97,7 +143,7 @@ export default function TarotDeckSpread({
     if (emptyIndex === -1) return;
 
     // 28% chance of reversed
-    const isReversed = Math.random() < 0.28;
+    const isReversed = drawOrientation();
 
     const newDrawnCard: DrawnCard = {
       card,
@@ -119,12 +165,12 @@ export default function TarotDeckSpread({
     soundManager.playCardDraw();
 
     // Shuffle and pick 3 unique cards from the entire 78-card deck
-    const shuffled = [...TAROT_DECK].sort(() => Math.random() - 0.5);
+    const shuffled = shuffleDeck(TAROT_DECK);
     const picked = shuffled.slice(0, 3);
 
     const newCards: DrawnCard[] = picked.map((card, idx) => ({
       card,
-      isReversed: Math.random() < 0.28,
+      isReversed: drawOrientation(),
       position: positions[idx],
       revealed: false,
     }));
@@ -181,6 +227,7 @@ export default function TarotDeckSpread({
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl glass-panel border border-purple-800/40">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onBackToForm}
             className="p-2 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-700/50 text-purple-200 transition-colors flex items-center gap-1.5 text-xs cursor-pointer"
             title="แก้ไขข้อมูลวันเกิดหรือคำถาม"
@@ -204,9 +251,10 @@ export default function TarotDeckSpread({
         </div>
 
         {/* Action Buttons: Reset & Auto Draw */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
           {drawnCardIds.length > 0 && (
             <button
+              type="button"
               onClick={handleResetPicks}
               className="px-3 py-2 rounded-xl bg-purple-950/70 hover:bg-purple-900 border border-purple-700/50 text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
               title="เริ่มเลือกไพ่ใหม่"
@@ -217,10 +265,11 @@ export default function TarotDeckSpread({
           )}
 
           <button
+            type="button"
             onClick={handleAutoDraw}
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-900 to-indigo-900 hover:from-purple-850 hover:to-indigo-850 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-2 transition-all hover:border-amber-400 shadow-md cursor-pointer"
           >
-            <Shuffle className="w-4 h-4 text-amber-300 animate-spin-slow" />
+            <Shuffle className="w-4 h-4 text-amber-300 animate-spin-slow" aria-hidden="true" />
             <span>สุ่มไพ่ 3 ใบอัตโนมัติ (ครบ 78 ใบ)</span>
           </button>
         </div>
@@ -232,7 +281,7 @@ export default function TarotDeckSpread({
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium mb-2">
             <span>✨ สำรับไพ่ทาโรต์เต็มชุด 78 ใบ (Major 22 + Minor 56)</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-gold-gradient">
+          <h3 aria-live="polite" className="text-xl sm:text-2xl font-bold text-gold-gradient">
             {isComplete
               ? 'เปิดไพ่เพื่อสดับฟังเสียงสวรรค์'
               : `เลือกไพ่ที่ดึงดูดใจคุณ (${drawnCardIds.length}/3 ใบ)`}
@@ -291,6 +340,7 @@ export default function TarotDeckSpread({
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
           {isComplete && !isAllRevealed && (
             <button
+              type="button"
               onClick={handleFlipAll}
               className="px-6 py-3 rounded-xl bg-purple-900/80 hover:bg-purple-800 border border-purple-500/50 text-amber-300 text-sm font-semibold flex items-center gap-2 transition-all shadow-lg cursor-pointer"
             >
@@ -301,6 +351,7 @@ export default function TarotDeckSpread({
 
           {isComplete && (
             <motion.button
+              type="button"
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               whileHover={{ scale: 1.03 }}
@@ -337,7 +388,9 @@ export default function TarotDeckSpread({
           {/* Toggle View: Card Backs vs Authentic Images */}
           <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
             <button
+              type="button"
               onClick={() => setShowCardFaces(!showCardFaces)}
+              aria-pressed={showCardFaces}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 cursor-pointer ${
                 showCardFaces
                   ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
@@ -358,7 +411,9 @@ export default function TarotDeckSpread({
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => setSelectedSuit(item.id as FilterSuit)}
+                aria-pressed={isActive}
                 className={`px-3 py-1.5 rounded-xl font-medium whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
                   isActive
                     ? 'bg-gradient-to-r from-amber-500/20 to-purple-600/20 border border-amber-400/60 text-amber-200 shadow-sm'
@@ -379,12 +434,15 @@ export default function TarotDeckSpread({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="ค้นหาชื่อไพ่"
             placeholder="ค้นหาชื่อไพ่ (เช่น The Fool, ถ้วย, เหรียญ, ดาบ, ไม้เท้า)..."
             className="w-full pl-9 pr-8 py-2 rounded-xl bg-purple-950/50 border border-purple-800/40 text-purple-100 placeholder-purple-400/50 text-xs focus:outline-none focus:border-amber-400/60 transition-colors"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
+              aria-label="ล้างคำค้นหา"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-purple-400 hover:text-purple-200 p-0.5"
             >
               <X className="w-3.5 h-3.5" />
@@ -402,9 +460,22 @@ export default function TarotDeckSpread({
                 <motion.div
                   key={card.id}
                   layout
+                  role="button"
+                  tabIndex={isSelected ? -1 : 0}
+                  aria-pressed={isSelected}
+                  aria-label={`${card.nameTh} (${card.nameEn})${
+                    isSelected ? ' — เลือกแล้ว' : ' — เลือกไพ่ใบนี้'
+                  }`}
                   whileHover={!isSelected ? { y: -8, scale: 1.05 } : {}}
                   whileTap={!isSelected ? { scale: 0.95 } : {}}
                   onClick={() => !isSelected && handleSelectCard(card)}
+                  onKeyDown={(e) => {
+                    if (isSelected) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectCard(card);
+                    }
+                  }}
                   className={`relative cursor-pointer transition-all ${
                     isSelected
                       ? 'opacity-20 pointer-events-none filter grayscale'
@@ -435,12 +506,14 @@ export default function TarotDeckSpread({
 
                       {/* Info preview button */}
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setPreviewCard(card);
+                          openPreview(card);
                         }}
-                        className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-amber-300 hover:bg-amber-400 hover:text-black opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                        className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-amber-300 hover:bg-amber-400 hover:text-black opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity shadow"
                         title="ดูรายละเอียดไพ่"
+                        aria-label={`ดูรายละเอียดไพ่ ${card.nameEn}`}
                       >
                         <Info className="w-3 h-3" />
                       </button>
@@ -483,18 +556,24 @@ export default function TarotDeckSpread({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setPreviewCard(null)}
+            onClick={closePreview}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="card-preview-title"
               onClick={(e) => e.stopPropagation()}
               className="relative max-w-md w-full rounded-3xl glass-panel-gold border-2 border-amber-400/50 p-6 bg-gradient-to-b from-[#1b0a38] to-[#0c031a] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
             >
               <button
-                onClick={() => setPreviewCard(null)}
+                type="button"
+                ref={previewCloseRef}
+                onClick={closePreview}
+                aria-label="ปิดรายละเอียดไพ่"
                 className="absolute top-4 right-4 p-1.5 rounded-full bg-purple-950/70 hover:bg-purple-900 border border-purple-700/50 text-purple-200 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -504,7 +583,7 @@ export default function TarotDeckSpread({
                 <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-semibold">
                   {previewCard.suitTh || 'Major Arcana'} • ธาตุ{previewCard.element}
                 </span>
-                <h3 className="text-xl font-bold text-amber-200">
+                <h3 id="card-preview-title" className="text-xl font-bold text-amber-200">
                   {previewCard.nameEn}
                 </h3>
                 <p className="text-xs text-purple-300 font-medium">
@@ -548,6 +627,7 @@ export default function TarotDeckSpread({
               {/* Select card button inside modal */}
               {!drawnCardIds.includes(previewCard.id) && !isComplete && (
                 <button
+                  type="button"
                   onClick={() => {
                     handleSelectCard(previewCard);
                     setPreviewCard(null);

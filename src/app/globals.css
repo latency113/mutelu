@@ -17,7 +17,26 @@ body {
   color: #f3f0ff;
   min-height: 100vh;
   overflow-x: hidden;
+  color-scheme: dark;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Accessible, consistent keyboard focus */
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid rgba(251, 191, 36, 0.85);
+  outline-offset: 2px;
+}
+
+/* Respect the user's motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* 3D Card Flip Utilities */
@@ -117,4 +136,65 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(245, 158, 11, 0.6);
+}
+
+/* ------------------------------------------------------------------
+   Enter-animation utilities
+   The components use the shadcn/tailwindcss-animate class vocabulary
+   (animate-in + fade-in / zoom-in / slide-in-*), but the plugin is not
+   installed in this project. These definitions make that vocabulary
+   actually animate, and modifiers compose via CSS variables.
+------------------------------------------------------------------- */
+@keyframes enter-anim {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translate3d(var(--enter-x, 0), var(--enter-y, 0), 0)
+      scale(var(--enter-scale, 1));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-in {
+  animation: enter-anim 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.fade-in,
+.fade-in-0 {
+  --enter-opacity: 0;
+}
+
+.zoom-in-95 {
+  --enter-scale: 0.95;
+}
+
+.slide-in-from-top-2 {
+  --enter-y: -0.5rem;
+}
+
+.slide-in-from-bottom-2 {
+  --enter-y: 0.5rem;
+}
+
+/* Slow perpetual rotation used by the shuffle icon */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 6s linear infinite;
+}
+
+/* Hide scrollbar while keeping overflow scrollable */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

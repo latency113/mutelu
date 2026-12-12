@@ -7,6 +7,7 @@ import ConsultationForm from '@/components/ConsultationForm';
 import TarotDeckSpread from '@/components/TarotDeckSpread';
 import HoroscopeResult from '@/components/HoroscopeResult';
 import OracleLoading from '@/components/OracleLoading';
+import StepIndicator from '@/components/StepIndicator';
 import { DrawnCard, HoroscopeResponse } from '@/types/tarot';
 import { ZodiacInfo, getZodiacFromDate } from '@/lib/astrology';
 
@@ -102,10 +103,20 @@ export default function Home() {
       <Header onReset={handleReset} hasResult={step === 'reading'} />
 
       {/* Main Content Viewport */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 relative z-10 flex flex-col items-center justify-center">
+      <main
+        id="main-content"
+        className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 relative z-10 flex flex-col items-center justify-center"
+      >
+        {/* Progress through the three-step journey */}
+        {!isLoading && <StepIndicator current={step} />}
+
         {/* Error notification if any */}
         {errorMsg && (
-          <div className="w-full max-w-xl mb-6 p-4 rounded-2xl bg-red-950/70 border border-red-500/50 text-red-200 text-xs sm:text-sm text-center shadow-lg">
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="w-full max-w-xl mb-6 p-4 rounded-2xl bg-red-950/70 border border-red-500/50 text-red-200 text-xs sm:text-sm text-center shadow-lg"
+          >
             ⚠️ {errorMsg}
           </div>
         )}
@@ -156,12 +167,13 @@ export default function Home() {
       {/* Sacred Footer */}
       <footer className="relative z-10 w-full border-t border-purple-900/30 py-6 text-center text-xs text-purple-300/60 bg-[#090417]/80 backdrop-blur-sm">
         <div className="max-w-4xl mx-auto px-4 space-y-2">
-          <p className="flex items-center justify-center gap-2">
-            <span>🔮 MUTELU TAROT</span>
-            <span>•</span>
+          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span className="font-semibold text-amber-300/80">🔮 MUTELU TAROT</span>
+            <span aria-hidden="true" className="text-purple-500/50">•</span>
             <span>ศาสตร์ไพ่ยิปซีโบราณผสานพลัง</span>
-            <span>developed by khan</span>
-            <span>contact : ig khan.nn03</span>
+          </p>
+          <p className="text-[11px] text-purple-400/50">
+            developed by khan · contact: IG khan.nn03
           </p>
           <p className="text-[11px] text-purple-400/50">
             โปรดใช้วิจารณญาณในการรับคำทำนาย • ลิขสิทธิ์ความมงคลสำหรับสายมูทุกคน ✨

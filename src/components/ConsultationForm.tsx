@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useId, useMemo } from 'react';
+import { useState, useId, useMemo, useEffect } from 'react';
 import {
   Calendar,
   Sparkles,
@@ -47,6 +47,7 @@ export default function ConsultationForm({
 }: ConsultationFormProps) {
   const [error, setError] = useState<string | null>(null);
   const questionInputId = useId();
+  const errorId = useId();
 
   // Parse existing birthDate (YYYY-MM-DD) if available
   const initialParts = birthDate ? birthDate.split('-') : [];
@@ -54,9 +55,20 @@ export default function ConsultationForm({
   const [selectedMonth, setSelectedMonth] = useState<string>(initialParts[1] || '');
   const [selectedDay, setSelectedDay] = useState<string>(initialParts[2] || '');
 
-  // Generate Year options: 2026 down to 1940
-  const currentYear = 2026;
-  const years = Array.from({ length: 87 }, (_, i) => currentYear - i);
+  // Generate Year options: current year down to 1940.
+  // Read the clock after mount so prerendering stays deterministic.
+  const [currentYear, setCurrentYear] = useState(2026);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setCurrentYear(new Date().getFullYear());
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const years = useMemo(
+    () => Array.from({ length: currentYear - 1940 + 1 }, (_, i) => currentYear - i),
+    [currentYear]
+  );
 
   // Generate Days depending on selected month & year
   const getDaysInMonth = (y: string, m: string) => {
@@ -259,7 +271,7 @@ export default function ConsultationForm({
                 <HelpCircle className="w-4 h-4 text-amber-400" />
                 คำถามเฉพาะตัวที่คุณต้องการคำตอบ
               </span>
-              <span className="text-xs text-purple-400">
+              <span className={`text-xs ${question.length >= 180 ? 'text-amber-300' : 'text-purple-400'}`}>
                 {question.length}/200 ตัวอักษร
               </span>
             </label>
@@ -268,6 +280,8 @@ export default function ConsultationForm({
               rows={3}
               value={question}
               maxLength={200}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
               onChange={(e) => {
                 setQuestion(e.target.value);
                 if (error) setError(null);
@@ -309,7 +323,12 @@ export default function ConsultationForm({
 
           {/* Error Message */}
           {error && (
-            <div className="p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-300 text-xs text-center flex items-center justify-center gap-2">
+            <div
+              id={errorId}
+              role="alert"
+              aria-live="assertive"
+              className="p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-300 text-xs text-center flex items-center justify-center gap-2"
+            >
               <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
               <span>{error}</span>
             </div>

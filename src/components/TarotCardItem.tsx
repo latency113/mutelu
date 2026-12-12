@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { DrawnCard } from '@/types/tarot';
 import { POSITION_INFO } from '@/data/tarotCards';
 import { Sparkles, RotateCw } from 'lucide-react';
@@ -23,6 +23,7 @@ export default function TarotCardItem({
 }: TarotCardItemProps) {
   const { card, isReversed, position } = drawnCard;
   const posInfo = POSITION_INFO[position];
+  const reduceMotion = useReducedMotion();
 
   // Dimension classes
   const dimensions =
@@ -44,8 +45,28 @@ export default function TarotCardItem({
 
       {/* 3D Flip Container */}
       <div
-        className={`relative ${dimensions} perspective-1000 cursor-pointer select-none`}
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-pressed={interactive ? isFlipped : undefined}
+        aria-label={
+          interactive
+            ? `${posInfo.titleTh}: ${card.nameTh} — ${
+                isFlipped ? 'ซ่อนหน้าไพ่' : 'เปิดไพ่'
+              }`
+            : undefined
+        }
+        className={`relative ${dimensions} perspective-1000 cursor-pointer select-none rounded-2xl`}
         onClick={interactive ? onFlip : undefined}
+        onKeyDown={
+          interactive
+            ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onFlip?.();
+                }
+              }
+            : undefined
+        }
       >
         <motion.div
           className="w-full h-full relative transform-style-preserve-3d"
@@ -55,7 +76,7 @@ export default function TarotCardItem({
             scale: isFlipped ? 1 : 0.98,
           }}
           transition={{
-            duration: 0.85,
+            duration: reduceMotion ? 0 : 0.85,
             ease: [0.23, 1, 0.32, 1],
           }}
         >

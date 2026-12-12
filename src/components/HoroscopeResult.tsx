@@ -45,6 +45,11 @@ export default function HoroscopeResult({
     // Play sound and trigger mystic stars confetti
     soundManager.playOracleSuccess();
 
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (prefersReducedMotion) return;
+
     try {
       confetti({
         particleCount: 50,
@@ -117,8 +122,10 @@ export default function HoroscopeResult({
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={handleDownloadImage}
             disabled={isExporting}
+            aria-busy={isExporting}
             className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
@@ -126,6 +133,7 @@ export default function HoroscopeResult({
           </button>
 
           <button
+            type="button"
             onClick={handleCopyText}
             className="px-3 py-1.5 rounded-xl bg-purple-900/50 hover:bg-purple-900/80 border border-purple-600/40 text-purple-200 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
           >
@@ -141,6 +149,10 @@ export default function HoroscopeResult({
               </>
             )}
           </button>
+
+          <span className="sr-only" role="status" aria-live="polite">
+            {copied ? 'คัดลอกคำทำนายไปยังคลิปบอร์ดแล้ว' : ''}
+          </span>
         </div>
       </div>
 
@@ -334,8 +346,10 @@ export default function HoroscopeResult({
       {/* Bottom Action Controls */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
         <button
+          type="button"
           onClick={handleDownloadImage}
           disabled={isExporting}
+          aria-busy={isExporting}
           className="w-full sm:w-auto px-5 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md"
         >
           <Download className="w-4 h-4" />
@@ -343,6 +357,7 @@ export default function HoroscopeResult({
         </button>
 
         <button
+          type="button"
           onClick={handleCopyText}
           className="w-full sm:w-auto px-5 py-3 rounded-xl bg-purple-900/50 hover:bg-purple-900/80 border border-purple-600/40 text-purple-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md"
         >
@@ -360,6 +375,7 @@ export default function HoroscopeResult({
         </button>
 
         <button
+          type="button"
           onClick={onReset}
           className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-purple-950 font-bold text-xs transition-all shadow-lg hover:brightness-110 flex items-center justify-center gap-2 cursor-pointer"
         >

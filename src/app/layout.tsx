@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Prompt, Cinzel } from 'next/font/google';
 import './globals.css';
 
@@ -38,6 +38,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: '#080414',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -49,6 +55,12 @@ export default function RootLayout({
       className={`${prompt.variable} ${cinzel.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans bg-[#080414] text-[#f3f0ff]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-purple-950"
+        >
+          ข้ามไปยังเนื้อหาหลัก
+        </a>
         {children}
       </body>
     </html>

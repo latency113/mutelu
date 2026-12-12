@@ -22,9 +22,14 @@ export default function OracleLoading() {
   }, []);
 
   return (
-    <div className="w-full max-w-lg mx-auto py-16 px-4 text-center space-y-8 animate-in fade-in duration-300">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className="w-full max-w-lg mx-auto py-16 px-4 text-center space-y-8 animate-in fade-in duration-300"
+    >
       {/* Crystal Ball Animation */}
-      <div className="relative flex items-center justify-center mx-auto w-44 h-44 sm:w-52 sm:h-52">
+      <div className="relative flex items-center justify-center mx-auto w-44 h-44 sm:w-52 sm:h-52" aria-hidden="true">
         {/* Outer Pulsing Aura */}
         <div className="absolute inset-0 rounded-full bg-purple-600/20 blur-2xl animate-ping" style={{ animationDuration: '3s' }} />
         <div className="absolute -inset-4 rounded-full bg-amber-500/10 blur-xl animate-pulse" />

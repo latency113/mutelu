@@ -22,35 +22,43 @@ export default function CosmicBackground() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    // Initialize starry constellation
-    const starColors = ['#fef08a', '#e9d5ff', '#c084fc', '#ffffff', '#fed7aa'];
-    const starCount = Math.floor((width * height) / 4500);
-    const stars: Star[] = Array.from({ length: starCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      size: Math.random() * 1.8 + 0.6,
-      baseAlpha: Math.random() * 0.7 + 0.2,
-      alpha: Math.random(),
-      speed: Math.random() * 0.02 + 0.005,
-      color: starColors[Math.floor(Math.random() * starColors.length)],
-    }));
-
+    let animationFrameId = 0;
+    let width = 0;
+    let height = 0;
+    let stars: Star[] = [];
     let time = 0;
 
-    const render = () => {
-      time += 0.015;
+    const setupSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      // Draw in CSS pixels while rendering at device resolution for crispness.
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const createStars = () => {
+      const starColors = ['#fef08a', '#e9d5ff', '#c084fc', '#ffffff', '#fed7aa'];
+      const starCount = Math.floor((width * height) / 4500);
+      stars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 1.8 + 0.6,
+        baseAlpha: Math.random() * 0.7 + 0.2,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02 + 0.005,
+        color: starColors[Math.floor(Math.random() * starColors.length)],
+      }));
+    };
+
+    const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
       // Draw faint mystical nebulae
@@ -99,14 +107,38 @@ export default function CosmicBackground() {
         ctx.fill();
         ctx.restore();
       }
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
+    const render = () => {
+      time += 0.015;
+      draw();
+      if (!prefersReducedMotion) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const handleResize = () => {
+      setupSize();
+      createStars();
+      draw();
+    };
+
+    const handleVisibilityChange = () => {
+      if (prefersReducedMotion) return;
+      cancelAnimationFrame(animationFrameId);
+      if (!document.hidden) render();
+    };
+
+    setupSize();
+    createStars();
+
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     render();
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);
